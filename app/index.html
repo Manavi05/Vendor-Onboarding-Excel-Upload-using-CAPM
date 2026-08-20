@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Vendor Onboarding</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --ink:#1b2430; --muted:#64748b; --line:#e2e8f0; --bg:#f6f7f9;
+    --accent:#2f6fed; --accent-dark:#2456bd;
+    --green:#1a9c5c; --green-bg:#e6f7ee;
+    --red:#d8452c; --red-bg:#fdecea;
+    --amber:#b7791f; --amber-bg:#fff6e0;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{padding:20px 28px;background:var(--card);border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:19px;font-weight:700}
+  header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+  .tabs{display:flex;gap:4px;padding:0 28px;background:var(--card);border-bottom:1px solid var(--line)}
+  .tab{padding:12px 16px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+  main{padding:24px 28px;max-width:1080px;margin:0 auto}
+  .panel{display:none}
+  .panel.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:18px}
+  .card h2{margin:0 0 4px;font-size:15px}
+  .card .hint{color:var(--muted);font-size:12.5px;margin-bottom:16px}
+  input[type=file]{border:1px dashed var(--line);padding:14px;border-radius:8px;width:100%;font-size:13px;background:#fafbfc}
+  button{font:inherit;cursor:pointer;border:none;border-radius:7px;padding:9px 16px;font-size:13.5px;font-weight:600}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent-dark)}
+  .btn-primary:disabled{background:#a9c0f5;cursor:not-allowed}
+  .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .btn-approve{background:var(--green);color:#fff}
+  .btn-reject{background:var(--red);color:#fff}
+  .btn-approve,.btn-reject{padding:6px 12px;font-size:12.5px}
+  .row-actions{display:flex;gap:16px;margin-top:16px}
+  .summary{display:flex;gap:14px;margin-top:16px;flex-wrap:wrap}
+  .stat{flex:1;min-width:110px;background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+  .stat b{display:block;font-size:20px}
+  .stat span{color:var(--muted);font-size:12px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;padding:8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}
+  .badge.amber{background:var(--amber-bg);color:var(--amber)}
+  .badge.green{background:var(--green-bg);color:var(--green)}
+  .badge.red{background:var(--red-bg);color:var(--red)}
+  .reason{color:var(--amber);font-size:12px}
+  .empty{color:var(--muted);font-size:13px;padding:20px 0;text-align:center}
+  .msg{margin-top:14px;padding:10px 14px;border-radius:8px;font-size:13px;display:none}
+  .msg.ok{display:block;background:var(--green-bg);color:var(--green)}
+  .msg.err{display:block;background:var(--red-bg);color:var(--red)}
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:50}
+  .overlay.open{display:flex}
+  .modal{background:#fff;border-radius:12px;padding:22px;width:420px;max-width:92vw}
+  .modal h3{margin:0 0 4px}
+  .modal p{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .modal textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;resize:vertical}
+  .modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+  .required{color:var(--red)}
+  code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Vendor Onboarding</h1>
+  <p>Excel upload &middot; staging validation &middot; approval workflow</p>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-tab="upload">1&nbsp; Upload</div>
+  <div class="tab" data-tab="approvals">2&nbsp; Approvals</div>
+  <div class="tab" data-tab="audit">3&nbsp; Audit Trail</div>
+</div>
+
+<main>
+
+  <!-- ===================== UPLOAD PANEL ===================== -->
+  <section class="panel active" id="panel-upload">
+    <div class="card">
+      <h2>Upload vendor Excel file</h2>
+      <div class="hint">Columns expected: Vendor Code, Vendor Name, PAN Number, GST Number, Country, Bank Account, IFSC, Credit Limit</div>
+      <input type="file" id="fileInput" accept=".xlsx,.xls">
+      <div class="row-actions">
+        <button class="btn-primary" id="btnUpload">Upload &amp; Validate</button>
+      </div>
+      <div class="msg" id="uploadMsg"></div>
+
+      <div class="summary" id="summary" style="display:none">
+        <div class="stat"><b id="sTotal">0</b><span>Total rows</span></div>
+        <div class="stat"><b id="sValid" style="color:var(--green)">0</b><span>Valid</span></div>
+        <div class="stat"><b id="sInvalid" style="color:var(--red)">0</b><span>Failed validation</span></div>
+      </div>
+      <div class="row-actions" id="submitRow" style="display:none">
+        <button class="btn-primary" id="btnSubmitBatch">Submit valid rows for approval</button>
+      </div>
+    </div>
+
+    <div class="card" id="stagingCard" style="display:none">
+      <h2>Staged rows</h2>
+      <div class="hint">Rows loaded into VendorStaging for the current batch</div>
+      <div id="stagingTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- ===================== APPROVALS PANEL ===================== -->
+  <section class="panel" id="panel-approvals">
+    <div class="card">
+      <h2>Pending approvals</h2>
+      <div class="hint">Vendors flagged by a business rule need review before they can be created in Vendor Master</div>
+      <div class="row-actions"><button class="btn-ghost" id="btnRefreshApprovals">Refresh</button></div>
+      <div id="approvalsTableWrap" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- ===================== AUDIT PANEL ===================== -->
+  <section class="panel" id="panel-audit">
+    <div class="card">
+      <h2>Audit trail</h2>
+      <div class="hint">Who uploaded / submitted / approved / rejected, with old &amp; new values and timestamps</div>
+      <div class="row-actions"><button class="btn-ghost" id="btnRefreshAudit">Refresh</button></div>
+      <div id="auditTableWrap" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- comment modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3 id="modalTitle">Approve vendor</h3>
+    <p id="modalSubtitle">Add an optional comment for this decision.</p>
+    <textarea id="modalComments" placeholder="Comments..."></textarea>
+    <div class="actions">
+      <button class="btn-ghost" id="modalCancel">Cancel</button>
+      <button class="btn-primary" id="modalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = '/vendor'; // CAP service path, see vendor-service.cds @path
+let currentBatchId = null;
+let modalAction = null; // 'approve' | 'reject'
+let modalApprovalId = null;
+
+// ---------- tabs ----------
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  document.getElementById('panel-' + t.dataset.tab).classList.add('active');
+  if (t.dataset.tab === 'approvals') loadApprovals();
+  if (t.dataset.tab === 'audit') loadAudit();
+}));
+
+// ---------- helpers ----------
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function callAction(name, body) {
+  const res = await fetch(`${API_BASE}/${name}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const message = (data.error && data.error.message) || 'Request failed';
+    throw new Error(message);
+  }
+  return data.value !== undefined ? data.value : data;
+}
+
+async function fetchEntity(entity, query = '') {
+  const res = await fetch(`${API_BASE}/${entity}${query}`);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data.error && data.error.message) || 'Request failed');
+  return data.value || [];
+}
+
+function showMsg(el, text, ok) {
+  el.textContent = text;
+  el.className = 'msg ' + (ok ? 'ok' : 'err');
+}
+
+// ---------- upload ----------
+document.getElementById('btnUpload').addEventListener('click', async () => {
+  const fileInput = document.getElementById('fileInput');
+  const msg = document.getElementById('uploadMsg');
+  if (!fileInput.files.length) { showMsg(msg, 'Choose a file first', false); return; }
+
+  try {
+    const b64 = await fileToBase64(fileInput.files[0]);
+    const result = await callAction('uploadExcel', { fileContent: b64, fileName: fileInput.files[0].name });
+    currentBatchId = result.batchId;
+
+    document.getElementById('summary').style.display = 'flex';
+    document.getElementById('sTotal').textContent = result.totalRows;
+    document.getElementById('sValid').textContent = result.validRows;
+    document.getElementById('sInvalid').textContent = result.invalidRows;
+    document.getElementById('submitRow').style.display = result.validRows > 0 ? 'flex' : 'none';
+
+    showMsg(msg, `Uploaded. Batch ID: ${result.batchId}`, true);
+    await loadStaging();
+  } catch (e) {
+    showMsg(msg, e.message, false);
+  }
+});
+
+async function loadStaging() {
+  if (!currentBatchId) return;
+  const rows = await fetchEntity('VendorStaging', `?$filter=uploadBatchId eq '${currentBatchId}'`);
+  const wrap = document.getElementById('stagingTableWrap');
+  document.getElementById('stagingCard').style.display = 'block';
+
+  if (!rows.length) { wrap.innerHTML = '<div class="empty">No rows</div>'; return; }
+
+  wrap.innerHTML = `<table><thead><tr>
+    <th>Vendor Code</th><th>Vendor Name</th><th>PAN</th><th>GST</th><th>Country</th><th>Credit Limit</th><th>Status</th><th>Errors</th>
+  </tr></thead><tbody>
+  ${rows.map(r => `<tr>
+    <td>${r.vendorCode}</td><td>${r.vendorName}</td><td>${r.panNumber || ''}</td><td>${r.gstNumber || ''}</td>
+    <td>${r.country || ''}</td><td>${Number(r.creditLimit || 0).toLocaleString()}</td>
+    <td>${badge(r.status)}</td>
+    <td style="color:var(--red);font-size:12px">${r.validationErrors || ''}</td>
+  </tr>`).join('')}
+  </tbody></table>`;
+}
+
+function badge(status) {
+  const map = {
+    VALIDATED: 'green', SUBMITTED: 'green',
+    VALIDATION_FAILED: 'red', PENDING: 'amber',
+    APPROVED: 'green', REJECTED: 'red', PENDING_VALIDATION: 'amber'
+  };
+  return `<span class="badge ${map[status] || 'amber'}">${status.replace('_',' ')}</span>`;
+}
+
+document.getElementById('btnSubmitBatch').addEventListener('click', async () => {
+  const msg = document.getElementById('uploadMsg');
+  try {
+    const result = await callAction('submitForApproval', { batchId: currentBatchId });
+    showMsg(msg, result, true);
+    document.getElementById('submitRow').style.display = 'none';
+    await loadStaging();
+  } catch (e) {
+    showMsg(msg, e.message, false);
+  }
+});
+
+// ---------- approvals ----------
+document.getElementById('btnRefreshApprovals').addEventListener('click', loadApprovals);
+
+async function loadApprovals() {
+  const wrap = document.getElementById('approvalsTableWrap');
+  wrap.innerHTML = '<div class="empty">Loading...</div>';
+  try {
+    const rows = await fetchEntity('VendorApproval', `?$filter=status eq 'PENDING'&$orderby=submittedAt desc`);
+    if (!rows.length) { wrap.innerHTML = '<div class="empty">No pending approvals</div>'; return; }
+
+    wrap.innerHTML = `<table><thead><tr>
+      <th>Vendor Code</th><th>Vendor Name</th><th>Reason</th><th>Submitted By</th><th>Submitted At</th><th></th>
+    </tr></thead><tbody>
+    ${rows.map(r => `<tr>
+      <td>${r.vendorCode}</td><td>${r.vendorName}</td>
+      <td><span class="reason">${r.approvalReason || ''}</span></td>
+      <td>${r.submittedBy || ''}</td>
+      <td>${new Date(r.submittedAt).toLocaleString()}</td>
+      <td>
+        <button class="btn-approve" onclick="openModal('approve','${r.ID}','${escapeAttr(r.vendorCode)}')">Approve</button>
+        <button class="btn-reject" onclick="openModal('reject','${r.ID}','${escapeAttr(r.vendorCode)}')">Reject</button>
+      </td>
+    </tr>`).join('')}
+    </tbody></table>`;
+  } catch (e) {
+    wrap.innerHTML = `<div class="empty" style="color:var(--red)">${e.message}</div>`;
+  }
+}
+
+function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
+
+// ---------- modal ----------
+function openModal(action, approvalId, vendorCode) {
+  modalAction = action;
+  modalApprovalId = approvalId;
+  document.getElementById('modalTitle').textContent = (action === 'approve' ? 'Approve' : 'Reject') + ' vendor ' + vendorCode;
+  document.getElementById('modalSubtitle').innerHTML = action === 'approve'
+    ? 'Add an optional comment for this decision.'
+    : 'Comments are <span class="required">required</span> when rejecting a vendor.';
+  document.getElementById('modalComments').value = '';
+  document.getElementById('overlay').classList.add('open');
+}
+document.getElementById('modalCancel').addEventListener('click', () => document.getElementById('overlay').classList.remove('open'));
+
+document.getElementById('modalConfirm').addEventListener('click', async () => {
+  const comments = document.getElementById('modalComments').value.trim();
+  if (modalAction === 'reject' && !comments) { alert('Comments are required to reject a vendor'); return; }
+
+  try {
+    const actionName = modalAction === 'approve' ? 'approveVendor' : 'rejectVendor';
+    const result = await callAction(actionName, { approvalId: modalApprovalId, comments });
+    document.getElementById('overlay').classList.remove('open');
+    await loadApprovals();
+    alert(result);
+  } catch (e) {
+    alert(e.message);
+  }
+});
+
+// ---------- audit ----------
+document.getElementById('btnRefreshAudit').addEventListener('click', loadAudit);
+
+async function loadAudit() {
+  const wrap = document.getElementById('auditTableWrap');
+  wrap.innerHTML = '<div class="empty">Loading...</div>';
+  try {
+    const rows = await fetchEntity('AuditLog', '?$orderby=performedAt desc&$top=100');
+    if (!rows.length) { wrap.innerHTML = '<div class="empty">No audit entries yet</div>'; return; }
+
+    wrap.innerHTML = `<table><thead><tr>
+      <th>Entity</th><th>Action</th><th>Old Value</th><th>New Value</th><th>By</th><th>When</th>
+    </tr></thead><tbody>
+    ${rows.map(r => `<tr>
+      <td>${r.entityName}</td>
+      <td>${badge(r.action === 'CREATE' ? 'VALIDATED' : (r.action === 'APPROVE' ? 'APPROVED' : r.action === 'REJECT' ? 'REJECTED' : 'PENDING'))} ${r.action}</td>
+      <td style="font-size:12px">${r.oldValue || ''}</td>
+      <td style="font-size:12px">${r.newValue || ''}</td>
+      <td>${r.performedBy || ''}</td>
+      <td>${new Date(r.performedAt).toLocaleString()}</td>
+    </tr>`).join('')}
+    </tbody></table>`;
+  } catch (e) {
+    wrap.innerHTML = `<div class="empty" style="color:var(--red)">${e.message}</div>`;
+  }
+}
+</script>
+</body>
+</html>
